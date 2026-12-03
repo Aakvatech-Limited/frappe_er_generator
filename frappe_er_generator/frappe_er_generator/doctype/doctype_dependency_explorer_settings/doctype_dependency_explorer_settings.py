@@ -24,13 +24,17 @@ class DocTypeDependencyExplorerSettings(Document):
         if not 0 <= ttl <= 3600:
             frappe.throw(_("Metadata cache TTL must be between 0 and 3600 seconds"))
 
-        for fieldname, maximum in (("max_nodes", MAX_NODES), ("max_edges", MAX_EDGES)):
+        limits = (
+            ("max_nodes", MAX_NODES, _("Maximum DocTypes must be between 1 and {0}")),
+            ("max_edges", MAX_EDGES, _("Maximum Relationships must be between 1 and {0}")),
+        )
+        for fieldname, maximum, message in limits:
             try:
                 valid = 1 <= int(self.get(fieldname) or 0) <= maximum
             except (TypeError, ValueError):
                 valid = False
             if not valid:
-                frappe.throw(_("{0} must be between 1 and {1}").format(self.meta.get_label(fieldname), maximum))
+                frappe.throw(message.format(maximum))
 
     def on_update(self):
         invalidate_metadata_cache()
