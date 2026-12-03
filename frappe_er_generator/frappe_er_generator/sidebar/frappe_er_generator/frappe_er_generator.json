@@ -1,0 +1,32 @@
+{
+  "name": "Frappe Er Generator",
+  "standard": 1,
+  "doctype": "Sidebar",
+  "app": "frappe_er_generator",
+  "module": "Frappe Er Generator",
+  "title": "Frappe Er Generator",
+  "header_icon": "network",
+  "items": [
+    {
+      "type": "Link",
+      "label": "Home",
+      "link_type": "Workspace",
+      "link_to": "Frappe Er Generator",
+      "icon": "house"
+    },
+    {
+      "type": "Link",
+      "label": "DocType Dependency Explorer",
+      "link_type": "Page",
+      "link_to": "doctype-dependency-explorer",
+      "icon": "network"
+    },
+    {
+      "type": "Link",
+      "label": "Explorer Settings",
+      "link_type": "DocType",
+      "link_to": "DocType Dependency Explorer Settings",
+      "icon": "settings"
+    }
+  ]
+}
