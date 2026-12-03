@@ -3,6 +3,7 @@
 from collections import defaultdict, deque
 
 import frappe
+from frappe import _
 from frappe.modules.utils import get_doctype_app_map
 
 MAX_DEPTH = 6
@@ -23,7 +24,7 @@ def can_explore():
 
 def _allowed():
     if not can_explore():
-        frappe.throw("System Manager role is required to inspect DocType dependencies", frappe.PermissionError)
+        frappe.throw(_("System Manager role is required to inspect DocType dependencies"), frappe.PermissionError)
 
 
 def _settings():
@@ -154,7 +155,7 @@ def _flag(value, default=0):
         return 0
     if value in (1, "1"):
         return 1
-    frappe.throw("Graph flags must be 0 or 1")
+    frappe.throw(_("Graph flags must be 0 or 1"))
 
 
 def _name_list(value, maximum):
@@ -162,11 +163,11 @@ def _name_list(value, maximum):
         try:
             value = frappe.parse_json(value)
         except (TypeError, ValueError):
-            frappe.throw("Expected a JSON array of DocType names")
+            frappe.throw(_("Expected a JSON array of DocType names"))
     if not isinstance(value, list) or len(value) > maximum or any(
         not isinstance(name, str) or not name or len(name) > 140 for name in value
     ):
-        frappe.throw(f"Provide at most {maximum} valid DocType names")
+        frappe.throw(_("Provide at most {0} valid DocType names").format(maximum))
     return list(dict.fromkeys(value))
 
 
@@ -209,7 +210,7 @@ def _collect_graph(schema, root, depth, direction, include_child_tables, include
             if neighbor in distances or not visible(neighbor) or not usable(edge):
                 continue
             if len(distances) >= max_nodes:
-                frappe.throw(f"Graph exceeds {max_nodes} DocTypes. Narrow the filters or reduce the depth.")
+                frappe.throw(_("Graph exceeds {0} DocTypes. Narrow the filters or reduce the depth.").format(max_nodes))
             distances[neighbor] = level
             discovered.append(neighbor)
         return discovered
@@ -234,7 +235,7 @@ def _collect_graph(schema, root, depth, direction, include_child_tables, include
             if key in seen:
                 continue
             if len(edges) >= max_edges:
-                frappe.throw(f"Graph exceeds {max_edges} relationships. Narrow the filters or reduce the depth.")
+                frappe.throw(_("Graph exceeds {0} relationships. Narrow the filters or reduce the depth.").format(max_edges))
             seen.add(key)
             edges.append(edge)
     return [
@@ -244,8 +245,16 @@ def _collect_graph(schema, root, depth, direction, include_child_tables, include
 
 
 @frappe.whitelist()
-def get_dependency_graph(doctype, depth=None, direction=None, include_child_tables=None,
-                         app=None, module=None, include_inferred=None, expanded=None):
+def get_dependency_graph(
+    doctype: str,
+    depth: int | str | None = None,
+    direction: str | None = None,
+    include_child_tables: int | str | None = None,
+    app: str | None = None,
+    module: str | None = None,
+    include_inferred: int | str | None = None,
+    expanded: list[str] | str | None = None,
+):
     """Return schema relationships and replay one-hop expansions from visible nodes."""
     _allowed()
     settings = _settings()
@@ -254,22 +263,22 @@ def get_dependency_graph(doctype, depth=None, direction=None, include_child_tabl
     try:
         depth = int(depth)
     except (TypeError, ValueError):
-        frappe.throw("Depth must be an integer")
+        frappe.throw(_("Depth must be an integer"))
     if not 1 <= depth <= MAX_DEPTH:
-        frappe.throw(f"Depth must be between 1 and {MAX_DEPTH}")
+        frappe.throw(_("Depth must be between 1 and {0}").format(MAX_DEPTH))
     if any(value is not None and (not isinstance(value, str) or len(value) > 140) for value in (app, module)):
-        frappe.throw("Invalid app or module filter")
+        frappe.throw(_("Invalid app or module filter"))
     if direction not in DIRECTIONS:
-        frappe.throw("Invalid direction")
+        frappe.throw(_("Invalid direction"))
     if not isinstance(doctype, str) or not frappe.db.exists("DocType", doctype):
-        frappe.throw("Select a valid DocType")
+        frappe.throw(_("Select a valid DocType"))
 
     include_child_tables = _flag(include_child_tables, settings["include_child_tables"])
     include_inferred = _flag(include_inferred)
     expanded = _name_list(expanded, MAX_EXPANSIONS) if expanded is not None else []
     schema = _cached_schema(settings["cache_ttl"])
     if doctype not in schema["nodes"]:
-        frappe.throw("DocType not found")
+        frappe.throw(_("DocType not found"))
 
     nodes, edges, applied = _collect_graph(
         schema, doctype, depth, direction, include_child_tables, include_inferred,
@@ -291,7 +300,7 @@ def get_dependency_graph(doctype, depth=None, direction=None, include_child_tabl
 
 
 @frappe.whitelist()
-def get_document_counts(doctypes):
+def get_document_counts(doctypes: list[str] | str):
     """Count documents visible through Frappe's permission-aware list query."""
     _allowed()
     counts = {}

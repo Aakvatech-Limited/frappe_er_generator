@@ -84,6 +84,7 @@ class ExplorerTest(unittest.TestCase):
         )]
         self.frappe = ModuleType("frappe")
         self.frappe.whitelist = lambda **_: lambda fn: fn
+        self.frappe._ = lambda message: message
         self.frappe.throw = throw
         self.frappe.parse_json = json.loads
         self.frappe.PermissionError = PermissionError
