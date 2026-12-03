@@ -1,0 +1,31 @@
+{
+  "name": "Frappe Er Generator",
+  "standard": 1,
+  "doctype": "Workspace",
+  "module": "Frappe Er Generator",
+  "label": "Frappe Er Generator",
+  "title": "Frappe Er Generator",
+  "type": "Workspace",
+  "public": 1,
+  "icon": "network",
+  "roles": [
+    {
+      "role": "System Manager"
+    }
+  ],
+  "shortcuts": [
+    {
+      "type": "Page",
+      "label": "DocType Dependency Explorer",
+      "link_to": "doctype-dependency-explorer",
+      "doc_view": ""
+    },
+    {
+      "type": "DocType",
+      "label": "Explorer Settings",
+      "link_to": "DocType Dependency Explorer Settings",
+      "doc_view": "List"
+    }
+  ],
+  "content": "[{\"id\": \"explorer\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"DocType Dependency Explorer\", \"col\": 4}}, {\"id\": \"explorer-settings\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Explorer Settings\", \"col\": 4}}]"
+}

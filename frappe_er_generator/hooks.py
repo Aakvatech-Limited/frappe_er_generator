@@ -7,6 +7,13 @@ app_description = "ERD generator for frappe doctypes"
 app_email = "jainmit23@gmail.com"
 app_license = "MIT"
 
+add_to_apps_screen = [{
+    "name": "frappe_er_generator",
+    "title": "Frappe ER Generator",
+    "route": "/app/doctype-dependency-explorer",
+    "has_permission": "frappe_er_generator.frappe_er_generator.dependency_explorer.can_explore",
+}]
+
 # Includes in <head>
 # ------------------
 
@@ -200,9 +207,12 @@ app_include_js = "/assets/frappe_er_generator/js/dependency_explorer_launcher.js
 #	"frappe_er_generator.auth.validate"
 # ]
 
-# Invalidate the cached schema graph whenever schema metadata is edited.
+# Invalidate the cached schema graph after metadata changes and migrations.
+invalidate_explorer_metadata = (
+    "frappe_er_generator.frappe_er_generator.dependency_explorer.invalidate_metadata_cache"
+)
 doc_events = {
-    "DocType": {"on_update": "frappe_er_generator.frappe_er_generator.dependency_explorer.invalidate_metadata_cache", "on_trash": "frappe_er_generator.frappe_er_generator.dependency_explorer.invalidate_metadata_cache"},
-    "Custom Field": {"on_update": "frappe_er_generator.frappe_er_generator.dependency_explorer.invalidate_metadata_cache", "on_trash": "frappe_er_generator.frappe_er_generator.dependency_explorer.invalidate_metadata_cache"},
-    "Property Setter": {"on_update": "frappe_er_generator.frappe_er_generator.dependency_explorer.invalidate_metadata_cache", "on_trash": "frappe_er_generator.frappe_er_generator.dependency_explorer.invalidate_metadata_cache"},
+    doctype: {event: invalidate_explorer_metadata for event in ("on_update", "after_delete", "after_rename")}
+    for doctype in ("DocType", "Custom Field", "Property Setter", "Module Def")
 }
+after_migrate = invalidate_explorer_metadata

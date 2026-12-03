@@ -1,0 +1,15 @@
+{
+  "name": "frappe_er_generator",
+  "standard": 1,
+  "doctype": "Dock",
+  "app": "frappe_er_generator",
+  "items": [
+    {
+      "link_type": "Sidebar",
+      "link_to": "Frappe Er Generator",
+      "title": "Frappe Er Generator",
+      "icon": "network",
+      "added": 1
+    }
+  ]
+}

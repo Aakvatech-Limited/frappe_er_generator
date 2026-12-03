@@ -19,6 +19,16 @@ jobs:
         with:
           python-version: '3.10'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify explorer regressions
+        run: |
+          python -m unittest discover -s tests -v
+          node --input-type=module --check < frappe_er_generator/public/js/dependency_explorer.bundle.js
+          node --check frappe_er_generator/frappe_er_generator/page/doctype_dependency_explorer/doctype_dependency_explorer.js
+
       - name: Download Semgrep rules
         run: git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
 
